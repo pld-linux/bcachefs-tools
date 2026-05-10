@@ -1,12 +1,12 @@
 Summary:	Userspace tools for bcachefs
 Summary(pl.UTF-8):	Narzędzia przestrzeni użytkownika do bcachefs
 Name:		bcachefs-tools
-Version:	1.13.0
+Version:	1.38.2
 Release:	1
 License:	GPL v2+
 Group:		Applications/System
 Source0:	https://evilpiepirate.org/bcachefs-tools/%{name}-vendored-%{version}.tar.zst
-# Source0-md5:	5ee95803cdd9b2a591b38537d13b027c
+# Source0-md5:	2ac6404d9ace898a393c3811914905a6
 Patch0:		rust-target.patch
 URL:		https://bcachefs.org/
 BuildRequires:	cargo
@@ -16,6 +16,8 @@ BuildRequires:	clang-devel
 %else
 BuildRequires:	clang-devel(x86-64)
 %endif
+# -std=gnu11
+BuildRequires:	gcc >= 6:4.7
 BuildRequires:	keyutils-devel
 BuildRequires:	libaio-devel
 BuildRequires:	libblkid-devel
@@ -25,7 +27,8 @@ BuildRequires:	libuuid-devel
 BuildRequires:	llvm-devel
 BuildRequires:	lz4-devel
 BuildRequires:	pkgconfig
-BuildRequires:	rust >= 1.77
+BuildRequires:	rpmbuild(macros) >= 2.012
+BuildRequires:	rust >= 1.85
 BuildRequires:	systemd-devel
 BuildRequires:	tar >= 1:1.22
 BuildRequires:	udev-devel
@@ -98,6 +101,9 @@ export LIBCLANG_PATH=/usr/lib64
 	PREFIX="%{_prefix}" \
 	ROOT_SBINDIR="%{_sbindir}" \
 	LIBEXECDIR="%{_libexecdir}" \
+	CC="%{__cc}" \
+	EXTRA_CFLAGS="%{rpmcflags}" \
+	EXTRA_LDFLAGS="%{rpmldflags}" \
 	CARGO="%__cargo" \
 	CARGO_BUILD_ARGS="-v --release --target %rust_target" \
 	CARGO_TARGET="%rust_target"
@@ -115,16 +121,13 @@ rm -rf $RPM_BUILD_ROOT
 %attr(755,root,root) %{_sbindir}/mkfs.fuse.bcachefs
 %attr(755,root,root) %{_sbindir}/mount.bcachefs
 %attr(755,root,root) %{_sbindir}/mount.fuse.bcachefs
-%attr(755,root,root) %{_libexecdir}/bcachefsck_all
-%attr(755,root,root) %{_libexecdir}/bcachefsck_fail
-%{systemdunitdir}/bcachefsck@.service
-%{systemdunitdir}/bcachefsck_all.service
-%{systemdunitdir}/bcachefsck_all.timer
-%{systemdunitdir}/bcachefsck_all_fail.service
-%{systemdunitdir}/bcachefsck_fail@.service
-%{systemdunitdir}/system-bcachefsck.slice
+%{systemdunitdir}/bcachefs-wait-devices@.service
 /lib/udev/rules.d/64-bcachefs.rules
+%{bash_compdir}/bcachefs
 %{_mandir}/man8/bcachefs.8*
+
+# dkms subpackage?
+#%{_prefix}/src/bcachefs-%{version}
 
 # initramfs subpackage?
 #%{_datadir}/initramfs-tools/hooks/bcachefs

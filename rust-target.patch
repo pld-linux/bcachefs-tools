@@ -1,25 +1,14 @@
---- bcachefs-tools-1.7.0/Makefile.orig	2024-05-23 22:32:41.238838991 +0200
-+++ bcachefs-tools-1.7.0/Makefile	2024-05-24 16:34:59.100373730 +0200
-@@ -59,6 +59,13 @@ CARGO_PROFILE=release
- # CARGO_PROFILE=debug
+--- bcachefs-tools-1.38.2/Makefile.orig	2026-04-28 16:39:29.000000000 +0200
++++ bcachefs-tools-1.38.2/Makefile	2026-05-09 22:07:50.841427797 +0200
+@@ -31,6 +31,11 @@ else
+   CARGO_CLEAN_ARGS = --quiet
+ endif
  
- CARGO_BUILD_ARGS=--$(CARGO_PROFILE)
-+
 +ifdef CARGO_TARGET
 +	CARGO_BUILD_ARGS += --target $(CARGO_TARGET)
-+	CARGO_TARGET_DIR := target/$(CARGO_TARGET)
-+else
-+	CARGO_TARGET_DIR := target
++	CARGO_BUILD_TARGET = $(CARGO_TARGET)
 +endif
- CARGO_BUILD=$(CARGO) build $(CARGO_BUILD_ARGS)
- 
- CARGO_CLEAN=$(CARGO) clean $(CARGO_CLEAN_ARGS)
-@@ -201,7 +208,7 @@ cmd_version.o : .version
- install: INITRAMFS_HOOK=$(INITRAMFS_DIR)/hooks/bcachefs
- install: INITRAMFS_SCRIPT=$(INITRAMFS_DIR)/scripts/local-premount/bcachefs
- install: bcachefs $(optional_install)
--	$(INSTALL) -m0755 -D target/release/bcachefs -t $(DESTDIR)$(ROOT_SBINDIR)
-+	$(INSTALL) -m0755 -D $(CARGO_TARGET_DIR)/release/bcachefs -t $(DESTDIR)$(ROOT_SBINDIR)
- 	$(INSTALL) -m0644 -D bcachefs.8    -t $(DESTDIR)$(PREFIX)/share/man/man8/
- 	$(INSTALL) -m0755 -D initramfs/script $(DESTDIR)$(INITRAMFS_SCRIPT)
- 	$(INSTALL) -m0755 -D initramfs/hook   $(DESTDIR)$(INITRAMFS_HOOK)
++
+ # when cross compiling, cargo places the built binary in a different location
+ ifdef CARGO_BUILD_TARGET
+ 	BUILT_BIN = target/$(CARGO_BUILD_TARGET)/release/bcachefs
