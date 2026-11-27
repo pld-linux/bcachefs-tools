@@ -1,0 +1,16 @@
+# userspace bvec shim lacks bi_offset, which fs/ uses when linux headers are >= 7.3
+--- bcachefs-tools-1.39.7/include/linux/bvec.h.orig
++++ bcachefs-tools-1.39.7/include/linux/bvec.h
+@@ -38,8 +38,11 @@
+ 
+ 	unsigned int		bi_idx;		/* current index into bvl_vec */
+ 
+-	unsigned int            bi_bvec_done;	/* number of bytes completed in
++	union {
++		unsigned int	bi_bvec_done;	/* number of bytes completed in
+ 						   current bvec */
++		unsigned int	bi_offset;	/* renamed from bi_bvec_done in 7.3 */
++	};
+ };
+ 
+ struct bvec_iter_all {

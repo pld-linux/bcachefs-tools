@@ -1,13 +1,14 @@
 Summary:	Userspace tools for bcachefs
 Summary(pl.UTF-8):	Narzędzia przestrzeni użytkownika do bcachefs
 Name:		bcachefs-tools
-Version:	1.38.2
+Version:	1.39.7
 Release:	1
 License:	GPL v2+
 Group:		Applications/System
 Source0:	https://evilpiepirate.org/bcachefs-tools/%{name}-vendored-%{version}.tar.zst
-# Source0-md5:	2ac6404d9ace898a393c3811914905a6
+# Source0-md5:	cfefdf013edca1aaaa9f23012bcb066d
 Patch0:		rust-target.patch
+Patch1:		bi_offset.patch
 URL:		https://bcachefs.org/
 BuildRequires:	cargo
 BuildRequires:	clang
@@ -23,6 +24,7 @@ BuildRequires:	libaio-devel
 BuildRequires:	libblkid-devel
 BuildRequires:	libfuse3-devel >= 3.7
 BuildRequires:	libsodium-devel
+BuildRequires:	libunwind-devel
 BuildRequires:	libuuid-devel
 BuildRequires:	llvm-devel
 BuildRequires:	lz4-devel
@@ -59,6 +61,7 @@ Ten pakiet zawiera narzędzia przestrzeni użytkownika do bcachefs.
 %prep
 %setup -q
 %patch -P0 -p1
+%patch -P1 -p1
 
 %build
 export RUSTFLAGS="%{rpmrustflags}"
@@ -117,11 +120,15 @@ rm -rf $RPM_BUILD_ROOT
 %attr(755,root,root) %{_sbindir}/bcachefs
 %attr(755,root,root) %{_sbindir}/fsck.bcachefs
 %attr(755,root,root) %{_sbindir}/fsck.fuse.bcachefs
+%attr(755,root,root) %{_sbindir}/fsck.fuseblk.bcachefs
 %attr(755,root,root) %{_sbindir}/mkfs.bcachefs
 %attr(755,root,root) %{_sbindir}/mkfs.fuse.bcachefs
+%attr(755,root,root) %{_sbindir}/mkfs.fuseblk.bcachefs
 %attr(755,root,root) %{_sbindir}/mount.bcachefs
 %attr(755,root,root) %{_sbindir}/mount.fuse.bcachefs
+%attr(755,root,root) %{_sbindir}/mount.fuseblk.bcachefs
 %{systemdunitdir}/bcachefs-wait-devices@.service
+%attr(755,root,root) %{systemdunitdir}-generators/bcachefs-mount-generator
 /lib/udev/rules.d/64-bcachefs.rules
 %{bash_compdir}/bcachefs
 %{_mandir}/man8/bcachefs.8*
